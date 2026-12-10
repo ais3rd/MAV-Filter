@@ -12,6 +12,7 @@ object Form1: TForm1
   Font.Style = []
   TextHeight = 15
   WindowState = wsMaximized
+  OnCreate = FormCreate
   object PageControl1: TPageControl
     Left = 0
     Top = 0
@@ -41,6 +42,7 @@ object Form1: TForm1
           Height = 25
           TabOrder = 0
           Text = '10'
+          OnChange = Edit1Change
         end
         object Label2: TLabel
           Left = 8
@@ -54,6 +56,7 @@ object Form1: TForm1
           Height = 25
           TabOrder = 1
           Text = '2'
+          OnChange = Edit2Change
         end
         object TrackBar1: TTrackBar
           Left = 8
@@ -63,6 +66,7 @@ object Form1: TForm1
           Max = 20
           Position = 10
           TabOrder = 2
+          OnChange = TrackBar1Change
         end
         object TrackBar2: TTrackBar
           Left = 8
@@ -72,6 +76,7 @@ object Form1: TForm1
           Max = 10
           Position = 2
           TabOrder = 3
+          OnChange = TrackBar2Change
         end
       end
       object GroupBox2: TGroupBox
@@ -93,6 +98,7 @@ object Form1: TForm1
           Height = 25
           TabOrder = 0
           Text = '1'
+          OnChange = Edit3Change
         end
         object CheckBox1: TCheckBox
           Left = 8
@@ -111,6 +117,7 @@ object Form1: TForm1
           Max = 10
           Position = 1
           TabOrder = 2
+          OnChange = TrackBar3Change
         end
       end
       object Label4: TLabel
@@ -146,6 +153,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'Plot'
         TabOrder = 4
+        OnClick = Button1Click
       end
       object Button2: TButton
         Left = 112
@@ -154,6 +162,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'DFT'
         TabOrder = 5
+        OnClick = Button2Click
       end
       object Chart1: TChart
         Left = 310
