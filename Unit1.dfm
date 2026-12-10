@@ -148,7 +148,7 @@ object Form1: TForm1
         Width = 80
         Height = 23
         TabOrder = 2
-        Text = '500'
+        Text = '200'
       end
       object Edit5: TEdit
         Left = 112
@@ -156,7 +156,7 @@ object Form1: TForm1
         Width = 80
         Height = 23
         TabOrder = 3
-        Text = '1000'
+        Text = '200'
       end
       object Button1: TButton
         Left = 3
