@@ -91,13 +91,13 @@ implementation
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
-  Randomize;
+  Randomize; // seed the RNG for the Gaussian white noise u1, u2
 end;
 
 procedure TForm1.Button1Click(Sender: TObject);
 var
-  i, N: Integer;
-  A, f, sigma, fs, u1, u2, x: Double;
+  i, N: Integer;                        // i = n (sample index), N = number of samples
+  A, f, sigma, fs, u1, u2, x: Double;   // A = amplitude, f = signal frequency (Hz), sigma = WN std dev, fs = sampling frequency (Hz), u1/u2 = uniform randoms, x = x[n]
 begin
   A := StrToFloat(Edit1.Text);
   f := StrToFloat(Edit2.Text);
@@ -107,12 +107,14 @@ begin
 
   Series1.Clear;
   Series2.Clear;
+  // x[n] = A * sign(sin(2*pi*f*n/fs)) + w[n],  n = 0..N-1
   for i := 0 to N - 1 do
   begin
     x := A * Sign(Sin(2 * Pi * f * i / fs));
 
     if CheckBox1.Checked then
     begin
+      // w[n] via Box-Muller: w = sigma * sqrt(-2*ln(u1)) * cos(2*pi*u2)
       u1 := 1 - Random;
       u2 := Random;
       x := x + sigma * Sqrt(-2 * Ln(u1)) * Cos(2 * Pi * u2);
@@ -124,27 +126,29 @@ end;
 
 procedure TForm1.Button2Click(Sender: TObject);
 var
-  k, i, N: Integer;
-  fs, Re_Xk, Im_Xk, Mag: Double;
+  k, i, N: Integer;          // k = frequency bin, i = n (sample index), N = number of samples
+  fs, Re, Im, Mag: Double;   // fs = sampling frequency (Hz), Re/Im = real/imag of X[k], Mag = scaled |X[k]|
 begin
   N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series3.Clear;
+  // DFT: X[k] = sum_{i=0}^{N-1} x[n] * e^(-j*2*pi*k*i/N),  k = 0..N div 2
   for k := 0 to N div 2 do
   begin
-    Re_Xk := 0;
-    Im_Xk := 0;
+    Re := 0;
+    Im := 0;
     for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
-      Im_Xk := Im_Xk - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
+      Re := Re + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im := Im - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
 
+    // |X[k]| / N at DC and Nyquist, |X[k]| / (N/2) otherwise
     if (k = 0) or (k = (N div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / (N / 2);
 
     Series3.AddXY(k * fs / N, Mag);
   end;
@@ -152,84 +156,86 @@ end;
 
 procedure TForm1.TrackBar1Change(Sender: TObject);
 begin
-  Edit1.Text := IntToStr(TrackBar1.Position);
+  Edit1.Text := IntToStr(TrackBar1.Position); // slider -> A (amplitude)
 end;
 
 procedure TForm1.TrackBar2Change(Sender: TObject);
 begin
-  Edit2.Text := IntToStr(TrackBar2.Position);
+  Edit2.Text := IntToStr(TrackBar2.Position); // slider -> f (signal frequency)
 end;
 
 procedure TForm1.TrackBar3Change(Sender: TObject);
 begin
-  Edit3.Text := IntToStr(TrackBar3.Position);
+  Edit3.Text := IntToStr(TrackBar3.Position); // slider -> sigma (WN std dev)
 end;
 
 procedure TForm1.Edit1Change(Sender: TObject);
 begin
-  TrackBar1.Position := StrToIntDef(Edit1.Text, TrackBar1.Position);
+  TrackBar1.Position := StrToIntDef(Edit1.Text, TrackBar1.Position); // A -> slider
 end;
 
 procedure TForm1.Edit2Change(Sender: TObject);
 begin
-  TrackBar2.Position := StrToIntDef(Edit2.Text, TrackBar2.Position);
+  TrackBar2.Position := StrToIntDef(Edit2.Text, TrackBar2.Position); // f -> slider
 end;
 
 procedure TForm1.Edit3Change(Sender: TObject);
 begin
-  TrackBar3.Position := StrToIntDef(Edit3.Text, TrackBar3.Position);
+  TrackBar3.Position := StrToIntDef(Edit3.Text, TrackBar3.Position); // sigma -> slider
 end;
 
 procedure TForm1.Button3Click(Sender: TObject);
 var
-  i, j, M, N: Integer;
-  sum: Double;
-  X, Y1, Y2: TArray<Double>;
+  i, j, M, N: Integer;            // i = n (sample index), j = summation index, M = window length, N = number of samples
+  sum: Double;                    // sum = summation accumulator (Sigma)
+  x, y1, y2: TArray<Double>;      // x[n] = input, y1[n] = forward MAV, y2[n] = backward MAV
 begin
   N := Series1.Count;
   M := StrToInt(Edit6.Text);
 
-  SetLength(X, N);
-  SetLength(Y1, N);
-  SetLength(Y2, N);
+  SetLength(x, N);
+  SetLength(y1, N);
+  SetLength(y2, N);
 
   for i := 0 to N - 1 do
-    X[i] := Series1.YValue[i];
+    x[i] := Series1.YValue[i];
 
+  // Forward MAV: y1[n] = (1/M) * sum_{j=0}^{M-1} x[n-j]
   for i := 0 to N - 1 do
   begin
     sum := 0;
     for j := 0 to M - 1 do
       if i - j >= 0 then
-        sum := sum + X[i - j];
-    Y1[i] := sum / M;
+        sum := sum + x[i - j];
+    y1[i] := sum / M;
   end;
 
+  // Backward MAV: y2[n] = (1/M) * sum_{j=0}^{M-1} y1[n+j]
   for i := 0 to N - 1 do
   begin
     sum := 0;
     for j := 0 to M - 1 do
       if i + j <= N - 1 then
-        sum := sum + Y1[i + j];
-    Y2[i] := sum / M;
+        sum := sum + y1[i + j];
+    y2[i] := sum / M;
   end;
 
   Series1.Clear;
   Series2.Clear;
   for i := 0 to N - 1 do
   begin
-    Series1.AddXY(i, X[i]);
+    Series1.AddXY(i, x[i]);
     if RadioButton2.Checked then
-      Series2.AddXY(i, Y2[i])
+      Series2.AddXY(i, y2[i])
     else
-      Series2.AddXY(i, Y1[i]);
+      Series2.AddXY(i, y1[i]);
   end;
 end;
 
 procedure TForm1.Button4Click(Sender: TObject);
 var
-  k, i, N: Integer;
-  fs, Re_Xk, Im_Xk, Mag: Double;
+  k, i, N: Integer;          // k = frequency bin, i = n (sample index), N = number of samples
+  fs, Re, Im, Mag: Double;   // fs = sampling frequency (Hz), Re/Im = real/imag of X[k], Mag = scaled |X[k]|
 begin
   N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
@@ -238,44 +244,47 @@ begin
   Series5.Clear;
   for k := 0 to N div 2 do
   begin
-    Re_Xk := 0;
-    Im_Xk := 0;
+    // X[k] of the original signal x[n] -> Series3
+    Re := 0;
+    Im := 0;
     for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
-      Im_Xk := Im_Xk - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
+      Re := Re + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im := Im - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
     if (k = 0) or (k = (N div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / (N / 2);
     Series3.AddXY(k * fs / N, Mag);
 
-    Re_Xk := 0;
-    Im_Xk := 0;
+    // X[k] of the MAV signal y[n] (Series2) -> Series5
+    Re := 0;
+    Im := 0;
     for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
-      Im_Xk := Im_Xk - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
+      Re := Re + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im := Im - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
     if (k = 0) or (k = (N div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / (N / 2);
     Series5.AddXY(k * fs / N, Mag);
   end;
 end;
 
 procedure TForm1.Button5Click(Sender: TObject);
 var
-  k, M, N: Integer;
-  fs, f, H: Double;
+  k, M, N: Integer;     // k = frequency bin, M = window length, N = number of samples
+  fs, f, H: Double;      // fs = sampling frequency (Hz), f = bin frequency (Hz), H = |H(f)|
 begin
   N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
   M := StrToInt(Edit6.Text);
 
   Series4.Clear;
+  // H(f) = sin(pi*f*M/fs) / (M*sin(pi*f/fs)),  with H(0) = 1
   for k := 0 to N div 2 do
   begin
     f := k * fs / N;
@@ -289,16 +298,17 @@ end;
 
 procedure TForm1.Edit6Change(Sender: TObject);
 begin
-  TrackBar4.Position := StrToIntDef(Edit6.Text, TrackBar4.Position);
+  TrackBar4.Position := StrToIntDef(Edit6.Text, TrackBar4.Position); // M (window length) -> slider
 end;
 
 procedure TForm1.TrackBar4Change(Sender: TObject);
 begin
-  Edit6.Text := IntToStr(TrackBar4.Position);
+  Edit6.Text := IntToStr(TrackBar4.Position); // slider -> M (window length)
 end;
 
 procedure TForm1.PageControl1Change(Sender: TObject);
 begin
+  // update chart titles/axes and the filtered-series legend when switching tabs
   if PageControl1.ActivePage = TabSheet3 then
   begin
     Series2.Title := 'Fourier';
@@ -325,59 +335,61 @@ end;
 
 procedure TForm1.Button6Click(Sender: TObject);
 var
-  i, j, M, N, k: Integer;
-  fc1, fc2, fs, Oc, O1, O2, sum: Double;
-  b, X, Y: TArray<Double>;
+  i, j, M, N, k: Integer;                                  // i = coefficient index 0..2M, j = convolution index, M = half filter length (order 2M+1), N = number of samples, k = i-M (h index -M..M)
+  fs, fc1, fc2, OmegaC, OmegaL, OmegaH, sum: Double;      // fs = sampling freq (Hz), fc = cutoff freq (Hz), Omega = normalized cutoff (rad), sum = Sigma accumulator
+  b, x, y: TArray<Double>;                                 // b[i] = causal coeff b_i = h(i-M), x[n] = input, y[n] = output
 begin
   N := Series1.Count;
   M := StrToIntDef(Edit9.Text, 6);
   fs := StrToFloat(Edit4.Text);
   fc1 := StrToFloat(Edit7.Text);
   fc2 := StrToFloat(Edit8.Text);
-  Oc := 2 * Pi * fc1 / fs;
-  O1 := 2 * Pi * fc1 / fs;
-  O2 := 2 * Pi * fc2 / fs;
+  OmegaC := 2 * Pi * fc1 / fs; // OmegaC = 2*pi*fc1/fs
+  OmegaL := 2 * Pi * fc1 / fs; // OmegaL = 2*pi*fc1/fs
+  OmegaH := 2 * Pi * fc2 / fs; // OmegaH = 2*pi*fc2/fs
 
+  // Step 2 (slide 12): ideal h(k) for k = -M..M, stored causally as b[i] = h(i-M)
   SetLength(b, 2 * M + 1);
   for i := 0 to 2 * M do
   begin
     k := i - M;
     case RadioGroup1.ItemIndex of
-      0:
+      0: // LPF: h(0)=OmegaC/pi, h(k)=sin(OmegaC*k)/(pi*k)
         if k = 0 then
-          b[i] := Oc / Pi
+          b[i] := OmegaC / Pi
         else
-          b[i] := Sin(Oc * k) / (Pi * k);
-      1:
+          b[i] := Sin(OmegaC * k) / (Pi * k);
+      1: // HPF: h(0)=1-OmegaC/pi, h(k)=-sin(OmegaC*k)/(pi*k)
         if k = 0 then
-          b[i] := 1 - Oc / Pi
+          b[i] := 1 - OmegaC / Pi
         else
-          b[i] := -Sin(Oc * k) / (Pi * k);
-      2:
+          b[i] := -Sin(OmegaC * k) / (Pi * k);
+      2: // BPF: h(0)=(OmegaH-OmegaL)/pi, h(k)=(sin(OmegaH*k)-sin(OmegaL*k))/(pi*k)
         if k = 0 then
-          b[i] := (O2 - O1) / Pi
+          b[i] := (OmegaH - OmegaL) / Pi
         else
-          b[i] := (Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
-      3:
+          b[i] := (Sin(OmegaH * k) - Sin(OmegaL * k)) / (Pi * k);
+      3: // BSF: h(0)=1-(OmegaH-OmegaL)/pi, h(k)=-(sin(OmegaH*k)-sin(OmegaL*k))/(pi*k)
         if k = 0 then
-          b[i] := 1 - (O2 - O1) / Pi
+          b[i] := 1 - (OmegaH - OmegaL) / Pi
         else
-          b[i] := -(Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+          b[i] := -(Sin(OmegaH * k) - Sin(OmegaL * k)) / (Pi * k);
     end;
   end;
 
-  SetLength(X, N);
-  SetLength(Y, N);
+  SetLength(x, N);
+  SetLength(y, N);
   for i := 0 to N - 1 do
-    X[i] := Series1.YValue[i];
+    x[i] := Series1.YValue[i];
 
+  // Step 4 (slide 7): y[n] = sum_{i=0}^{2M} b_i * x[n-i]  (x[n-i]=0 when n-i<0)
   for i := 0 to N - 1 do
   begin
     sum := 0;
     for j := 0 to 2 * M do
       if i - j >= 0 then
-        sum := sum + b[j] * X[i - j];
-    Y[i] := sum;
+        sum := sum + b[j] * x[i - j];
+    y[i] := sum;
   end;
 
   Series1.Clear;
@@ -385,94 +397,98 @@ begin
   Series6.Clear;
   for i := 0 to N - 1 do
   begin
-    Series1.AddXY(i, X[i]);
-    Series2.AddXY(i, Y[i]);
+    Series1.AddXY(i, x[i]);
+    Series2.AddXY(i, y[i]);
   end;
+  // h[n] chart: x = i-M, y = b[i] = h(i-M)
   for i := 0 to 2 * M do
     Series6.AddXY(i - M, b[i]);
 end;
 
 procedure TForm1.Button7Click(Sender: TObject);
 var
-  k, i, N: Integer;
-  fs, Re_Xk, Im_Xk, Mag: Double;
+  k, i, N: Integer;          // k = frequency bin, i = n (sample index), N = number of samples
+  fs, Re, Im, Mag: Double;   // fs = sampling frequency (Hz), Re/Im = real/imag of X[k], Mag = scaled |X[k]|
 begin
   N := Series2.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series5.Clear;
+  // DFT of the filtered signal y[n] (Series2): X[k] = sum y[n]*e^(-j*2*pi*k*i/N)
   for k := 0 to N div 2 do
   begin
-    Re_Xk := 0;
-    Im_Xk := 0;
+    Re := 0;
+    Im := 0;
     for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
-      Im_Xk := Im_Xk - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
+      Re := Re + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im := Im - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
     if (k = 0) or (k = (N div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+      Mag := Sqrt(Sqr(Re) + Sqr(Im)) / (N / 2);
     Series5.AddXY(k * fs / N, Mag);
   end;
 end;
 
 procedure TForm1.Button8Click(Sender: TObject);
 var
-  i, j, M, N, k: Integer;
-  fc1, fc2, fs, Oc, O1, O2, Om, Re_H, Im_H: Double;
-  b: TArray<Double>;
+  i, j, M, N, k: Integer;                              // i = coefficient index 0..2M, j = frequency bin, M = half filter length, N = number of samples, k = i-M
+  fs, fc1, fc2, OmegaC, OmegaL, OmegaH, Omega, Re, Im: Double; // fs = sampling freq (Hz), fc = cutoff (Hz), Omega = normalized cutoff (rad), Re/Im = H(e^jOmega) parts
+  b: TArray<Double>;                                   // b[i] = causal coeff b_i = h(i-M)
 begin
   N := Series1.Count;
   M := StrToIntDef(Edit9.Text, 6);
   fs := StrToFloat(Edit4.Text);
   fc1 := StrToFloat(Edit7.Text);
   fc2 := StrToFloat(Edit8.Text);
-  Oc := 2 * Pi * fc1 / fs;
-  O1 := 2 * Pi * fc1 / fs;
-  O2 := 2 * Pi * fc2 / fs;
+  OmegaC := 2 * Pi * fc1 / fs; // OmegaC = 2*pi*fc1/fs
+  OmegaL := 2 * Pi * fc1 / fs; // OmegaL = 2*pi*fc1/fs
+  OmegaH := 2 * Pi * fc2 / fs; // OmegaH = 2*pi*fc2/fs
 
+  // Step 2 (slide 12): h(k) -> causal b_i (same coefficients used by y[n])
   SetLength(b, 2 * M + 1);
   for i := 0 to 2 * M do
   begin
     k := i - M;
     case RadioGroup1.ItemIndex of
-      0:
+      0: // LPF
         if k = 0 then
-          b[i] := Oc / Pi
+          b[i] := OmegaC / Pi
         else
-          b[i] := Sin(Oc * k) / (Pi * k);
-      1:
+          b[i] := Sin(OmegaC * k) / (Pi * k);
+      1: // HPF
         if k = 0 then
-          b[i] := 1 - Oc / Pi
+          b[i] := 1 - OmegaC / Pi
         else
-          b[i] := -Sin(Oc * k) / (Pi * k);
-      2:
+          b[i] := -Sin(OmegaC * k) / (Pi * k);
+      2: // BPF
         if k = 0 then
-          b[i] := (O2 - O1) / Pi
+          b[i] := (OmegaH - OmegaL) / Pi
         else
-          b[i] := (Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
-      3:
+          b[i] := (Sin(OmegaH * k) - Sin(OmegaL * k)) / (Pi * k);
+      3: // BSF
         if k = 0 then
-          b[i] := 1 - (O2 - O1) / Pi
+          b[i] := 1 - (OmegaH - OmegaL) / Pi
         else
-          b[i] := -(Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+          b[i] := -(Sin(OmegaH * k) - Sin(OmegaL * k)) / (Pi * k);
     end;
   end;
 
+  // Step 3 (slide 11): H(e^jOmega) = sum_{i=0}^{2M} b_i*e^(-j*Omega*i); |H| = sqrt(Re^2+Im^2)
   Series4.Clear;
   for j := 0 to N div 2 do
   begin
-    Om := 2 * Pi * j / N;
-    Re_H := 0;
-    Im_H := 0;
+    Omega := 2 * Pi * j / N;
+    Re := 0;
+    Im := 0;
     for i := 0 to 2 * M do
     begin
-      Re_H := Re_H + b[i] * Cos(Om * i);
-      Im_H := Im_H - b[i] * Sin(Om * i);
+      Re := Re + b[i] * Cos(Omega * i);
+      Im := Im - b[i] * Sin(Omega * i);
     end;
-    Series4.AddXY(j * fs / N, Sqrt(Sqr(Re_H) + Sqr(Im_H)));
+    Series4.AddXY(j * fs / N, Sqrt(Sqr(Re) + Sqr(Im)));
   end;
 end;
 
