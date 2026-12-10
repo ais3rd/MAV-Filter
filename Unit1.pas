@@ -92,20 +92,20 @@ end;
 
 procedure TForm1.Button1Click(Sender: TObject);
 var
-  n, Npts: Integer;
+  i, N: Integer;
   A, f, sigma, fs, u1, u2, x: Double;
 begin
   A := StrToFloat(Edit1.Text);
   f := StrToFloat(Edit2.Text);
   sigma := StrToFloat(Edit3.Text);
   fs := StrToFloat(Edit4.Text);
-  Npts := StrToInt(Edit5.Text);
+  N := StrToInt(Edit5.Text);
 
   Series1.Clear;
   Series2.Clear;
-  for n := 0 to Npts - 1 do
+  for i := 0 to N - 1 do
   begin
-    x := A * Sign(Sin(2 * Pi * f * n / fs));
+    x := A * Sign(Sin(2 * Pi * f * i / fs));
 
     if CheckBox1.Checked then
     begin
@@ -114,35 +114,35 @@ begin
       x := x + sigma * Sqrt(-2 * Ln(u1)) * Cos(2 * Pi * u2);
     end;
 
-    Series1.AddXY(n, x);
+    Series1.AddXY(i, x);
   end;
 end;
 
 procedure TForm1.Button2Click(Sender: TObject);
 var
-  k, n, Npts: Integer;
+  k, i, N: Integer;
   fs, Re_Xk, Im_Xk, Mag: Double;
 begin
-  Npts := Series1.Count;
+  N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series3.Clear;
-  for k := 0 to Npts div 2 do
+  for k := 0 to N div 2 do
   begin
     Re_Xk := 0;
     Im_Xk := 0;
-    for n := 0 to Npts - 1 do
+    for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / Npts);
-      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / Npts);
+      Re_Xk := Re_Xk + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im_Xk := Im_Xk - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
 
-    if (k = 0) or (k = (Npts div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
+    if (k = 0) or (k = (N div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
 
-    Series3.AddXY(k * fs / Npts, Mag);
+    Series3.AddXY(k * fs / N, Mag);
   end;
 end;
 
@@ -178,103 +178,103 @@ end;
 
 procedure TForm1.Button3Click(Sender: TObject);
 var
-  n, i, M, Npts: Integer;
+  i, j, M, N: Integer;
   sum: Double;
   X, Y1, Y2: TArray<Double>;
 begin
-  Npts := Series1.Count;
+  N := Series1.Count;
   M := StrToInt(Edit6.Text);
 
-  SetLength(X, Npts);
-  SetLength(Y1, Npts);
-  SetLength(Y2, Npts);
+  SetLength(X, N);
+  SetLength(Y1, N);
+  SetLength(Y2, N);
 
-  for n := 0 to Npts - 1 do
-    X[n] := Series1.YValue[n];
+  for i := 0 to N - 1 do
+    X[i] := Series1.YValue[i];
 
-  for n := 0 to Npts - 1 do
+  for i := 0 to N - 1 do
   begin
     sum := 0;
-    for i := 0 to M - 1 do
-      if n - i >= 0 then
-        sum := sum + X[n - i];
-    Y1[n] := sum / M;
+    for j := 0 to M - 1 do
+      if i - j >= 0 then
+        sum := sum + X[i - j];
+    Y1[i] := sum / M;
   end;
 
-  for n := 0 to Npts - 1 do
+  for i := 0 to N - 1 do
   begin
     sum := 0;
-    for i := 0 to M - 1 do
-      if n + i <= Npts - 1 then
-        sum := sum + Y1[n + i];
-    Y2[n] := sum / M;
+    for j := 0 to M - 1 do
+      if i + j <= N - 1 then
+        sum := sum + Y1[i + j];
+    Y2[i] := sum / M;
   end;
 
   Series1.Clear;
   Series2.Clear;
-  for n := 0 to Npts - 1 do
+  for i := 0 to N - 1 do
   begin
-    Series1.AddXY(n, X[n]);
+    Series1.AddXY(i, X[i]);
     if RadioButton2.Checked then
-      Series2.AddXY(n, Y2[n])
+      Series2.AddXY(i, Y2[i])
     else
-      Series2.AddXY(n, Y1[n]);
+      Series2.AddXY(i, Y1[i]);
   end;
 end;
 
 procedure TForm1.Button4Click(Sender: TObject);
 var
-  k, n, Npts: Integer;
+  k, i, N: Integer;
   fs, Re_Xk, Im_Xk, Mag: Double;
 begin
-  Npts := Series1.Count;
+  N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series3.Clear;
   Series5.Clear;
-  for k := 0 to Npts div 2 do
+  for k := 0 to N div 2 do
   begin
     Re_Xk := 0;
     Im_Xk := 0;
-    for n := 0 to Npts - 1 do
+    for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / Npts);
-      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / Npts);
+      Re_Xk := Re_Xk + Series1.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im_Xk := Im_Xk - Series1.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
-    if (k = 0) or (k = (Npts div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
+    if (k = 0) or (k = (N div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
-    Series3.AddXY(k * fs / Npts, Mag);
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+    Series3.AddXY(k * fs / N, Mag);
 
     Re_Xk := 0;
     Im_Xk := 0;
-    for n := 0 to Npts - 1 do
+    for i := 0 to N - 1 do
     begin
-      Re_Xk := Re_Xk + Series2.YValue[n] * Cos(2 * Pi * k * n / Npts);
-      Im_Xk := Im_Xk - Series2.YValue[n] * Sin(2 * Pi * k * n / Npts);
+      Re_Xk := Re_Xk + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im_Xk := Im_Xk - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
-    if (k = 0) or (k = (Npts div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
+    if (k = 0) or (k = (N div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
-    Series5.AddXY(k * fs / Npts, Mag);
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+    Series5.AddXY(k * fs / N, Mag);
   end;
 end;
 
 procedure TForm1.Button5Click(Sender: TObject);
 var
-  k, M, Npts: Integer;
+  k, M, N: Integer;
   fs, f, H: Double;
 begin
-  Npts := Series1.Count;
+  N := Series1.Count;
   fs := StrToFloat(Edit4.Text);
   M := StrToInt(Edit6.Text);
 
   Series4.Clear;
-  for k := 0 to Npts div 2 do
+  for k := 0 to N div 2 do
   begin
-    f := k * fs / Npts;
+    f := k * fs / N;
     if f = 0 then
       H := 1
     else
