@@ -2,7 +2,7 @@
 
 A Delphi VCL app for biomedical signal processing: it generates a rectangular (square) wave with optional Gaussian white noise, applies a forward/backward moving-average (MAV) filter, designs FIR low/high/band-pass/band-stop filters from their ideal impulse responses, and shows the DFT and frequency response with TeeChart.
 
-![MAV-Filter](screenshot.png)
+![MAV-Filter - Signal Char. tab](tab1-signal.png)
 
 ## Tabs
 
@@ -21,6 +21,8 @@ w = σ · √(−2·ln u1) · cos(2π·u2),   u1 = 1 − Random, u2 = Random
 ```
 
 ### MAV
+![MAV tab](tab2-mav.png)
+
 - **Filter Order** `M`, **Forward** / **Backward**, then **y[n]**, **DFT**, **Freq. Resp.**
 
 Forward and backward moving average:
@@ -34,6 +36,8 @@ H(f) = sin(π·f·M/fs) / (M·sin(π·f/fs)),   H(0) = 1
 ```
 
 ### Filter
+![Filter tab](tab3-filter.png)
+
 - **Filter Type**: LPF, HPF, BPF, BSF; **fc 1**, **fc 2**, **Tap Filter** `M`.
 - **y[n]** builds `h[n]`, `b_i` and the filtered signal; **DFT** plots the filtered spectrum; **Freq. Resp.** plots `|H(f)|`.
 
