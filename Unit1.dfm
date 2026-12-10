@@ -552,6 +552,293 @@ object Form1: TForm1
     end
     object TabSheet3: TTabSheet
       Caption = 'Filter'
+      object RadioGroup1: TRadioGroup
+        Left = 8
+        Top = 8
+        Width = 110
+        Height = 120
+        Caption = 'Filter Type'
+        Items.Strings = (
+          'LPF'
+          'HPF'
+          'BPF'
+          'BSF')
+        ItemIndex = 0
+        TabOrder = 0
+      end
+      object Label7: TLabel
+        Left = 128
+        Top = 12
+        Caption = 'fc 1 (Hz):'
+      end
+      object Edit7: TEdit
+        Left = 128
+        Top = 30
+        Width = 70
+        Height = 25
+        TabOrder = 1
+        Text = '20'
+      end
+      object Label8: TLabel
+        Left = 128
+        Top = 58
+        Caption = 'fc 2 (Hz):'
+      end
+      object Edit8: TEdit
+        Left = 128
+        Top = 76
+        Width = 70
+        Height = 25
+        TabOrder = 2
+        Text = '50'
+      end
+      object Label9: TLabel
+        Left = 128
+        Top = 104
+        Caption = 'Tap Filter:'
+      end
+      object Edit9: TEdit
+        Left = 128
+        Top = 122
+        Width = 50
+        Height = 25
+        TabOrder = 3
+        Text = '6'
+      end
+      object UpDown1: TUpDown
+        Left = 178
+        Top = 122
+        Width = 16
+        Height = 24
+        Associate = Edit9
+        Min = 1
+        Max = 64
+        Position = 6
+        TabOrder = 4
+      end
+      object Button6: TButton
+        Left = 8
+        Top = 156
+        Width = 90
+        Height = 26
+        Caption = 'y[n]'
+        TabOrder = 5
+      end
+      object Button7: TButton
+        Left = 104
+        Top = 156
+        Width = 80
+        Height = 26
+        Caption = 'DFT'
+        TabOrder = 6
+      end
+      object Button8: TButton
+        Left = 190
+        Top = 156
+        Width = 110
+        Height = 26
+        Caption = 'Freq. Resp.'
+        TabOrder = 7
+      end
+      object Chart11: TChart
+        Left = 310
+        Top = 8
+        Width = 640
+        Height = 300
+        Anchors = [akLeft, akTop, akRight]
+        Title.Text.Strings = (
+          'Signal Inf. (Rectangular + Gaussian WN)')
+        Legend.CheckBoxes = True
+        BottomAxis.Title.Caption = 'Samples [n]'
+        LeftAxis.Title.Caption = 'Amp. (mV)'
+        View3D = False
+        View3DWalls = False
+        TabOrder = 8
+        DefaultCanvas = 'TGDIPlusCanvas'
+        PrintMargins = (
+          15
+          25
+          15
+          25)
+        ColorPaletteIndex = 13
+        object Series11: TLineSeries
+          Marks.Visible = False
+          Title = 'Ori'
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+        object Series12: TLineSeries
+          Marks.Visible = False
+          Title = 'MAV'
+          LinePen.Color = clBlue
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+        object Series13: TLineSeries
+          Marks.Visible = False
+          Title = 'Fourier'
+          LinePen.Color = clGreen
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+      end
+      object Chart12: TChart
+        Left = 958
+        Top = 8
+        Width = 312
+        Height = 300
+        Anchors = [akTop, akRight]
+        Title.Text.Strings = (
+          'DFT Original Sig.')
+        Legend.Visible = False
+        BottomAxis.Title.Caption = 'Freq (Hz)'
+        LeftAxis.Title.Caption = 'Magnitude'
+        View3D = False
+        View3DWalls = False
+        TabOrder = 9
+        DefaultCanvas = 'TGDIPlusCanvas'
+        PrintMargins = (
+          15
+          25
+          15
+          25)
+        ColorPaletteIndex = 13
+        object Series14: TLineSeries
+          Marks.Visible = False
+          Title = 'Ori'
+          LinePen.Color = clMaroon
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+      end
+      object Chart13: TChart
+        Left = 10
+        Top = 336
+        Width = 420
+        Height = 350
+        Anchors = [akLeft, akBottom]
+        Title.Text.Strings = (
+          'h[n]')
+        Legend.Visible = False
+        View3D = False
+        View3DWalls = False
+        TabOrder = 10
+        DefaultCanvas = 'TGDIPlusCanvas'
+        PrintMargins = (
+          15
+          25
+          15
+          25)
+        ColorPaletteIndex = 13
+        object Series15: TBarSeries
+          Marks.Visible = False
+          Title = 'h[n]'
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Bar'
+          YValues.Order = loNone
+        end
+      end
+      object Chart14: TChart
+        Left = 438
+        Top = 336
+        Width = 420
+        Height = 350
+        Anchors = [akLeft, akBottom, akRight]
+        Title.Text.Strings = (
+          'Frequency Response H(f)')
+        Legend.CheckBoxes = True
+        BottomAxis.Title.Caption = 'Freq (Hz)'
+        LeftAxis.Title.Caption = 'Mag. Freq. Resp. |H(f)|'
+        View3D = False
+        View3DWalls = False
+        TabOrder = 11
+        DefaultCanvas = 'TGDIPlusCanvas'
+        PrintMargins = (
+          15
+          25
+          15
+          25)
+        ColorPaletteIndex = 13
+        object Series16: TLineSeries
+          Marks.Visible = False
+          Title = 'MAV'
+          LinePen.Color = clBlue
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+        object Series17: TLineSeries
+          Marks.Visible = False
+          Title = 'Fourier'
+          LinePen.Color = clGreen
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+      end
+      object Chart15: TChart
+        Left = 866
+        Top = 336
+        Width = 404
+        Height = 350
+        Anchors = [akRight, akBottom]
+        Title.Text.Strings = (
+          'DFT Filter')
+        Legend.Visible = False
+        BottomAxis.Title.Caption = 'Freq (Hz)'
+        LeftAxis.Title.Caption = 'Magnitude'
+        View3D = False
+        View3DWalls = False
+        TabOrder = 12
+        DefaultCanvas = 'TGDIPlusCanvas'
+        PrintMargins = (
+          15
+          25
+          15
+          25)
+        ColorPaletteIndex = 13
+        object Series18: TLineSeries
+          Marks.Visible = False
+          Title = 'MAV'
+          LinePen.Color = clMaroon
+          Brush.BackColor = clDefault
+          Pointer.InflateMargins = True
+          Pointer.Style = psRectangle
+          XValues.Name = 'X'
+          XValues.Order = loAscending
+          YValues.Name = 'Y'
+          YValues.Order = loNone
+        end
+      end
     end
   end
 end

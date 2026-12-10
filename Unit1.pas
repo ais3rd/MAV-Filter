@@ -59,6 +59,30 @@ type
     Chart10: TChart;
     Series10: TLineSeries;
     TabSheet3: TTabSheet;
+    RadioGroup1: TRadioGroup;
+    Label7: TLabel;
+    Edit7: TEdit;
+    Label8: TLabel;
+    Edit8: TEdit;
+    Label9: TLabel;
+    Edit9: TEdit;
+    UpDown1: TUpDown;
+    Button6: TButton;
+    Button7: TButton;
+    Button8: TButton;
+    Chart11: TChart;
+    Series11: TLineSeries;
+    Series12: TLineSeries;
+    Series13: TLineSeries;
+    Chart12: TChart;
+    Series14: TLineSeries;
+    Chart13: TChart;
+    Series15: TBarSeries;
+    Chart14: TChart;
+    Series16: TLineSeries;
+    Series17: TLineSeries;
+    Chart15: TChart;
+    Series18: TLineSeries;
   end;
 
 var
