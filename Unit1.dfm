@@ -375,7 +375,7 @@ object Form1: TForm1
     object Series1: TLineSeries
       Title = 'Ori'
       Brush.BackColor = clDefault
-      LinePen.Color = clRed
+      LinePen.Color = clBlue
       Pointer.InflateMargins = True
       Pointer.Style = psRectangle
       XValues.Name = 'X'
@@ -386,7 +386,19 @@ object Form1: TForm1
     object Series2: TLineSeries
       Title = 'MAV'
       Brush.BackColor = clDefault
-      LinePen.Color = clBlue
+      LinePen.Color = 42495
+      Pointer.InflateMargins = True
+      Pointer.Style = psRectangle
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Y'
+      YValues.Order = loNone
+    end
+    object Series7: TLineSeries
+      Active = False
+      Title = 'Fourier'
+      Brush.BackColor = clDefault
+      LinePen.Color = clRed
       Pointer.InflateMargins = True
       Pointer.Style = psRectangle
       XValues.Name = 'X'

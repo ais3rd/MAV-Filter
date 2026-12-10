@@ -54,6 +54,7 @@ type
     Chart1: TChart;
     Series1: TLineSeries;
     Series2: TLineSeries;
+    Series7: TLineSeries;
     Chart2: TChart;
     Series3: TBarSeries;
     Chart3: TChart;
@@ -308,11 +309,11 @@ end;
 
 procedure TForm1.PageControl1Change(Sender: TObject);
 begin
-  // update chart titles/axes and the filtered-series legend when switching tabs
+  // Chart1: MAV only on the MAV tab, Fourier only on the Filter tab
+  Series2.Active := PageControl1.ActivePage = TabSheet2;
+  Series7.Active := PageControl1.ActivePage = TabSheet3;
   if PageControl1.ActivePage = TabSheet3 then
   begin
-    Series2.Title := 'Fourier';
-    Series2.LinePen.Color := clGreen;
     Chart3.Title.Text.Text := 'h[n] (Impulse Response)';
     Chart3.BottomAxis.Title.Caption := 'Samples [n]';
     Chart3.LeftAxis.Title.Caption := 'Amplitude';
@@ -322,8 +323,6 @@ begin
   end
   else if PageControl1.ActivePage = TabSheet2 then
   begin
-    Series2.Title := 'MAV';
-    Series2.LinePen.Color := clBlue;
     Chart3.Title.Text.Text := 'TChart';
     Chart3.BottomAxis.Title.Caption := '';
     Chart3.LeftAxis.Title.Caption := '';
@@ -393,12 +392,12 @@ begin
   end;
 
   Series1.Clear;
-  Series2.Clear;
+  Series7.Clear;
   Series6.Clear;
   for i := 0 to N - 1 do
   begin
     Series1.AddXY(i, x[i]);
-    Series2.AddXY(i, y[i]);
+    Series7.AddXY(i, y[i]);
   end;
   // h[n] chart: x = i-M, y = b[i] = h(i-M)
   for i := 0 to 2 * M do
@@ -410,19 +409,19 @@ var
   k, i, N: Integer;          // k = frequency bin, i = n (sample index), N = number of samples
   fs, Re, Im, Mag: Double;   // fs = sampling frequency (Hz), Re/Im = real/imag of X[k], Mag = scaled |X[k]|
 begin
-  N := Series2.Count;
+  N := Series7.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series5.Clear;
-  // DFT of the filtered signal y[n] (Series2): X[k] = sum y[n]*e^(-j*2*pi*k*i/N)
+  // DFT of the filtered signal y[n] (Series7): X[k] = sum y[n]*e^(-j*2*pi*k*i/N)
   for k := 0 to N div 2 do
   begin
     Re := 0;
     Im := 0;
     for i := 0 to N - 1 do
     begin
-      Re := Re + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
-      Im := Im - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
+      Re := Re + Series7.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im := Im - Series7.YValue[i] * Sin(2 * Pi * k * i / N);
     end;
     if (k = 0) or (k = (N div 2)) then
       Mag := Sqrt(Sqr(Re) + Sqr(Im)) / N
