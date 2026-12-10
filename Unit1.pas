@@ -5,7 +5,8 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, System.Math, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ComCtrls,
-  VclTee.TeeGDIPlus, VCLTee.TeEngine, VCLTee.TeeProcs, VCLTee.Chart, VCLTee.Series;
+  VclTee.TeeGDIPlus, VCLTee.TeEngine, VCLTee.TeeProcs, VCLTee.Chart, VCLTee.Series,
+  Vcl.ExtCtrls;
 
 type
   TForm1 = class(TForm)
@@ -92,13 +93,6 @@ type
     procedure Edit1Change(Sender: TObject);
     procedure Edit2Change(Sender: TObject);
     procedure Edit3Change(Sender: TObject);
-  private
-    FSignal: TArray<Double>;
-    FSampleRate: Double;
-    FSampleCount: Integer;
-    function GenerateSignal: Boolean;
-    procedure PlotSignal;
-    procedure PlotDFT;
   end;
 
 var
@@ -113,105 +107,59 @@ begin
   Randomize;
 end;
 
-function TForm1.GenerateSignal: Boolean;
+procedure TForm1.Button1Click(Sender: TObject);
 var
-  n: Integer;
-  A, f, sigma, u1, u2: Double;
+  n, N: Integer;
+  A, f, sigma, fs, u1, u2, x: Double;
 begin
-  Result := False;
-
   A := StrToFloat(Edit1.Text);
   f := StrToFloat(Edit2.Text);
   sigma := StrToFloat(Edit3.Text);
-  FSampleRate := StrToFloat(Edit4.Text);
-  FSampleCount := StrToInt(Edit5.Text);
+  fs := StrToFloat(Edit4.Text);
+  N := StrToInt(Edit5.Text);
 
-  if FSampleRate <= 0 then
+  Series1.Clear;
+  for n := 0 to N - 1 do
   begin
-    ShowMessage('Sample rate must be greater than 0.');
-    Exit;
-  end;
-
-  if FSampleCount < 2 then
-  begin
-    ShowMessage('Sample count must be at least 2.');
-    Exit;
-  end;
-
-  if f <= 0 then
-  begin
-    ShowMessage('Frequency must be greater than 0.');
-    Exit;
-  end;
-
-  if sigma < 0 then
-  begin
-    ShowMessage('Standard deviation must not be negative.');
-    Exit;
-  end;
-
-  SetLength(FSignal, FSampleCount);
-  for n := 0 to FSampleCount - 1 do
-  begin
-    FSignal[n] := A * Sign(Sin(2 * Pi * f * n / FSampleRate));
+    x := A * Sign(Sin(2 * Pi * f * n / fs));
 
     if CheckBox1.Checked then
     begin
       u1 := 1 - Random;
       u2 := Random;
-      FSignal[n] := FSignal[n] + sigma * Sqrt(-2 * Ln(u1)) * Cos(2 * Pi * u2);
-    end;
-  end;
-
-  Result := True;
-end;
-
-procedure TForm1.PlotSignal;
-var
-  n: Integer;
-begin
-  Series1.Clear;
-  for n := 0 to FSampleCount - 1 do
-    Series1.AddXY(n, FSignal[n]);
-end;
-
-procedure TForm1.PlotDFT;
-var
-  k, n: Integer;
-  Re_Xk, Im_Xk, Mag: Double;
-begin
-  Series3.Clear;
-
-  for k := 0 to FSampleCount div 2 do
-  begin
-    Re_Xk := 0;
-    Im_Xk := 0;
-
-    for n := 0 to FSampleCount - 1 do
-    begin
-      Re_Xk := Re_Xk + FSignal[n] * Cos(2 * Pi * k * n / FSampleCount);
-      Im_Xk := Im_Xk - FSignal[n] * Sin(2 * Pi * k * n / FSampleCount);
+      x := x + sigma * Sqrt(-2 * Ln(u1)) * Cos(2 * Pi * u2);
     end;
 
-    if (k = 0) or (k = (FSampleCount div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / FSampleCount
-    else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (FSampleCount / 2);
-
-    Series3.AddXY(k * FSampleRate / FSampleCount, Mag);
+    Series1.AddXY(n, x);
   end;
-end;
-
-procedure TForm1.Button1Click(Sender: TObject);
-begin
-  if GenerateSignal then
-    PlotSignal;
 end;
 
 procedure TForm1.Button2Click(Sender: TObject);
+var
+  k, n, N: Integer;
+  fs, Re_Xk, Im_Xk, Mag: Double;
 begin
-  if GenerateSignal then
-    PlotDFT;
+  N := Series1.Count;
+  fs := StrToFloat(Edit4.Text);
+
+  Series3.Clear;
+  for k := 0 to N div 2 do
+  begin
+    Re_Xk := 0;
+    Im_Xk := 0;
+    for n := 0 to N - 1 do
+    begin
+      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / N);
+      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / N);
+    end;
+
+    if (k = 0) or (k = (N div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+    else
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+
+    Series3.AddXY(k * fs / N, Mag);
+  end;
 end;
 
 procedure TForm1.TrackBar1Change(Sender: TObject);
