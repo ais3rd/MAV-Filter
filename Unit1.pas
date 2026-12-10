@@ -57,6 +57,7 @@ type
     Chart2: TChart;
     Series3: TBarSeries;
     Chart3: TChart;
+    Series6: TBarSeries;
     Chart4: TChart;
     Series4: TLineSeries;
     Chart5: TChart;
@@ -76,6 +77,9 @@ type
     procedure Edit6Change(Sender: TObject);
     procedure TrackBar4Change(Sender: TObject);
     procedure PageControl1Change(Sender: TObject);
+    procedure Button6Click(Sender: TObject);
+    procedure Button7Click(Sender: TObject);
+    procedure Button8Click(Sender: TObject);
   end;
 
 var
@@ -297,6 +301,8 @@ procedure TForm1.PageControl1Change(Sender: TObject);
 begin
   if PageControl1.ActivePage = TabSheet3 then
   begin
+    Series2.Title := 'Fourier';
+    Series2.LinePen.Color := clGreen;
     Chart3.Title.Text.Text := 'h[n] (Impulse Response)';
     Chart3.BottomAxis.Title.Caption := 'Samples [n]';
     Chart3.LeftAxis.Title.Caption := 'Amplitude';
@@ -306,12 +312,167 @@ begin
   end
   else if PageControl1.ActivePage = TabSheet2 then
   begin
+    Series2.Title := 'MAV';
+    Series2.LinePen.Color := clBlue;
     Chart3.Title.Text.Text := 'TChart';
     Chart3.BottomAxis.Title.Caption := '';
     Chart3.LeftAxis.Title.Caption := '';
     Chart4.Title.Text.Text := 'Frequency Response H(f)';
     Chart4.LeftAxis.Title.Caption := 'Mag. Freq. Resp. |H(f)|';
     Chart5.Title.Text.Text := 'DFT MAV Sig.';
+  end;
+end;
+
+procedure TForm1.Button6Click(Sender: TObject);
+var
+  i, j, M, N, k: Integer;
+  fc1, fc2, fs, Oc, O1, O2, sum: Double;
+  b, X, Y: TArray<Double>;
+begin
+  N := Series1.Count;
+  M := StrToIntDef(Edit9.Text, 6);
+  fs := StrToFloat(Edit4.Text);
+  fc1 := StrToFloat(Edit7.Text);
+  fc2 := StrToFloat(Edit8.Text);
+  Oc := 2 * Pi * fc1 / fs;
+  O1 := 2 * Pi * fc1 / fs;
+  O2 := 2 * Pi * fc2 / fs;
+
+  SetLength(b, 2 * M + 1);
+  for i := 0 to 2 * M do
+  begin
+    k := i - M;
+    case RadioGroup1.ItemIndex of
+      0:
+        if k = 0 then
+          b[i] := Oc / Pi
+        else
+          b[i] := Sin(Oc * k) / (Pi * k);
+      1:
+        if k = 0 then
+          b[i] := 1 - Oc / Pi
+        else
+          b[i] := -Sin(Oc * k) / (Pi * k);
+      2:
+        if k = 0 then
+          b[i] := (O2 - O1) / Pi
+        else
+          b[i] := (Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+      3:
+        if k = 0 then
+          b[i] := 1 - (O2 - O1) / Pi
+        else
+          b[i] := -(Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+    end;
+  end;
+
+  SetLength(X, N);
+  SetLength(Y, N);
+  for i := 0 to N - 1 do
+    X[i] := Series1.YValue[i];
+
+  for i := 0 to N - 1 do
+  begin
+    sum := 0;
+    for j := 0 to 2 * M do
+      if i - j >= 0 then
+        sum := sum + b[j] * X[i - j];
+    Y[i] := sum;
+  end;
+
+  Series1.Clear;
+  Series2.Clear;
+  Series6.Clear;
+  for i := 0 to N - 1 do
+  begin
+    Series1.AddXY(i, X[i]);
+    Series2.AddXY(i, Y[i]);
+  end;
+  for i := 0 to 2 * M do
+    Series6.AddXY(i - M, b[i]);
+end;
+
+procedure TForm1.Button7Click(Sender: TObject);
+var
+  k, i, N: Integer;
+  fs, Re_Xk, Im_Xk, Mag: Double;
+begin
+  N := Series2.Count;
+  fs := StrToFloat(Edit4.Text);
+
+  Series5.Clear;
+  for k := 0 to N div 2 do
+  begin
+    Re_Xk := 0;
+    Im_Xk := 0;
+    for i := 0 to N - 1 do
+    begin
+      Re_Xk := Re_Xk + Series2.YValue[i] * Cos(2 * Pi * k * i / N);
+      Im_Xk := Im_Xk - Series2.YValue[i] * Sin(2 * Pi * k * i / N);
+    end;
+    if (k = 0) or (k = (N div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+    else
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+    Series5.AddXY(k * fs / N, Mag);
+  end;
+end;
+
+procedure TForm1.Button8Click(Sender: TObject);
+var
+  i, j, M, N, k: Integer;
+  fc1, fc2, fs, Oc, O1, O2, Om, Re_H, Im_H: Double;
+  b: TArray<Double>;
+begin
+  N := Series1.Count;
+  M := StrToIntDef(Edit9.Text, 6);
+  fs := StrToFloat(Edit4.Text);
+  fc1 := StrToFloat(Edit7.Text);
+  fc2 := StrToFloat(Edit8.Text);
+  Oc := 2 * Pi * fc1 / fs;
+  O1 := 2 * Pi * fc1 / fs;
+  O2 := 2 * Pi * fc2 / fs;
+
+  SetLength(b, 2 * M + 1);
+  for i := 0 to 2 * M do
+  begin
+    k := i - M;
+    case RadioGroup1.ItemIndex of
+      0:
+        if k = 0 then
+          b[i] := Oc / Pi
+        else
+          b[i] := Sin(Oc * k) / (Pi * k);
+      1:
+        if k = 0 then
+          b[i] := 1 - Oc / Pi
+        else
+          b[i] := -Sin(Oc * k) / (Pi * k);
+      2:
+        if k = 0 then
+          b[i] := (O2 - O1) / Pi
+        else
+          b[i] := (Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+      3:
+        if k = 0 then
+          b[i] := 1 - (O2 - O1) / Pi
+        else
+          b[i] := -(Sin(O2 * k) - Sin(O1 * k)) / (Pi * k);
+    end;
+  end;
+
+  Series4.Clear;
+  for j := 0 to N div 2 do
+  begin
+    Om := 2 * Pi * j / N;
+    Re_H := 0;
+    Im_H := 0;
+    for i := 0 to 2 * M do
+    begin
+      Re_H := Re_H + b[i] * Cos(Om * i);
+      Im_H := Im_H - b[i] * Sin(Om * i);
+    end;
+    Series4.AddXY(j * fs / N, Sqrt(Sqr(Re_H) + Sqr(Im_H)));
   end;
 end;
 

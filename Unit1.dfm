@@ -330,6 +330,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'y[n]'
         TabOrder = 5
+        OnClick = Button6Click
       end
       object Button7: TButton
         Left = 104
@@ -338,6 +339,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'DFT'
         TabOrder = 6
+        OnClick = Button7Click
       end
       object Button8: TButton
         Left = 190
@@ -346,6 +348,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'Freq. Resp.'
         TabOrder = 7
+        OnClick = Button8Click
       end
     end
   end
@@ -427,12 +430,24 @@ object Form1: TForm1
     Top = 383
     Width = 422
     Height = 337
+    Legend.Visible = False
     Title.Text.Strings = (
       'TChart')
+    View3D = False
+    View3DWalls = False
     TabOrder = 3
     Anchors = [akLeft, akTop, akBottom]
     DefaultCanvas = 'TGDIPlusCanvas'
     ColorPaletteIndex = 13
+    object Series6: TBarSeries
+      Marks.Visible = False
+      Marks.OnTop = True
+      Title = 'Series6'
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+    end
   end
   object Chart4: TChart
     Left = 424
