@@ -30,16 +30,6 @@ type
     Edit5: TEdit;
     Button1: TButton;
     Button2: TButton;
-    Chart1: TChart;
-    Series1: TLineSeries;
-    Series2: TLineSeries;
-    Chart2: TChart;
-    Series3: TLineSeries;
-    Chart3: TChart;
-    Chart4: TChart;
-    Series4: TLineSeries;
-    Chart5: TChart;
-    Series5: TLineSeries;
     TabSheet2: TTabSheet;
     Label6: TLabel;
     Edit6: TEdit;
@@ -49,16 +39,6 @@ type
     Button3: TButton;
     Button4: TButton;
     Button5: TButton;
-    Chart6: TChart;
-    Series6: TLineSeries;
-    Series7: TLineSeries;
-    Chart7: TChart;
-    Series8: TLineSeries;
-    Chart8: TChart;
-    Chart9: TChart;
-    Series9: TLineSeries;
-    Chart10: TChart;
-    Series10: TLineSeries;
     TabSheet3: TTabSheet;
     RadioGroup1: TRadioGroup;
     Label7: TLabel;
@@ -71,19 +51,16 @@ type
     Button6: TButton;
     Button7: TButton;
     Button8: TButton;
-    Chart11: TChart;
-    Series11: TLineSeries;
-    Series12: TLineSeries;
-    Series13: TLineSeries;
-    Chart12: TChart;
-    Series14: TLineSeries;
-    Chart13: TChart;
-    Series15: TBarSeries;
-    Chart14: TChart;
-    Series16: TLineSeries;
-    Series17: TLineSeries;
-    Chart15: TChart;
-    Series18: TLineSeries;
+    Chart1: TChart;
+    Series1: TLineSeries;
+    Series2: TLineSeries;
+    Chart2: TChart;
+    Series3: TBarSeries;
+    Chart3: TChart;
+    Chart4: TChart;
+    Series4: TLineSeries;
+    Chart5: TChart;
+    Series5: TBarSeries;
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);
@@ -93,6 +70,12 @@ type
     procedure Edit1Change(Sender: TObject);
     procedure Edit2Change(Sender: TObject);
     procedure Edit3Change(Sender: TObject);
+    procedure Button3Click(Sender: TObject);
+    procedure Button4Click(Sender: TObject);
+    procedure Button5Click(Sender: TObject);
+    procedure Edit6Change(Sender: TObject);
+    procedure TrackBar4Change(Sender: TObject);
+    procedure PageControl1Change(Sender: TObject);
   end;
 
 var
@@ -109,17 +92,18 @@ end;
 
 procedure TForm1.Button1Click(Sender: TObject);
 var
-  n, N: Integer;
+  n, Npts: Integer;
   A, f, sigma, fs, u1, u2, x: Double;
 begin
   A := StrToFloat(Edit1.Text);
   f := StrToFloat(Edit2.Text);
   sigma := StrToFloat(Edit3.Text);
   fs := StrToFloat(Edit4.Text);
-  N := StrToInt(Edit5.Text);
+  Npts := StrToInt(Edit5.Text);
 
   Series1.Clear;
-  for n := 0 to N - 1 do
+  Series2.Clear;
+  for n := 0 to Npts - 1 do
   begin
     x := A * Sign(Sin(2 * Pi * f * n / fs));
 
@@ -136,29 +120,29 @@ end;
 
 procedure TForm1.Button2Click(Sender: TObject);
 var
-  k, n, N: Integer;
+  k, n, Npts: Integer;
   fs, Re_Xk, Im_Xk, Mag: Double;
 begin
-  N := Series1.Count;
+  Npts := Series1.Count;
   fs := StrToFloat(Edit4.Text);
 
   Series3.Clear;
-  for k := 0 to N div 2 do
+  for k := 0 to Npts div 2 do
   begin
     Re_Xk := 0;
     Im_Xk := 0;
-    for n := 0 to N - 1 do
+    for n := 0 to Npts - 1 do
     begin
-      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / N);
-      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / N);
+      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / Npts);
+      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / Npts);
     end;
 
-    if (k = 0) or (k = (N div 2)) then
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / N
+    if (k = 0) or (k = (Npts div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
     else
-      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (N / 2);
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
 
-    Series3.AddXY(k * fs / N, Mag);
+    Series3.AddXY(k * fs / Npts, Mag);
   end;
 end;
 
@@ -190,6 +174,145 @@ end;
 procedure TForm1.Edit3Change(Sender: TObject);
 begin
   TrackBar3.Position := StrToIntDef(Edit3.Text, TrackBar3.Position);
+end;
+
+procedure TForm1.Button3Click(Sender: TObject);
+var
+  n, i, M, Npts: Integer;
+  sum: Double;
+  X, Y1, Y2: TArray<Double>;
+begin
+  Npts := Series1.Count;
+  M := StrToInt(Edit6.Text);
+
+  SetLength(X, Npts);
+  SetLength(Y1, Npts);
+  SetLength(Y2, Npts);
+
+  for n := 0 to Npts - 1 do
+    X[n] := Series1.YValue[n];
+
+  for n := 0 to Npts - 1 do
+  begin
+    sum := 0;
+    for i := 0 to M - 1 do
+      if n - i >= 0 then
+        sum := sum + X[n - i];
+    Y1[n] := sum / M;
+  end;
+
+  for n := 0 to Npts - 1 do
+  begin
+    sum := 0;
+    for i := 0 to M - 1 do
+      if n + i <= Npts - 1 then
+        sum := sum + Y1[n + i];
+    Y2[n] := sum / M;
+  end;
+
+  Series1.Clear;
+  Series2.Clear;
+  for n := 0 to Npts - 1 do
+  begin
+    Series1.AddXY(n, X[n]);
+    if RadioButton2.Checked then
+      Series2.AddXY(n, Y2[n])
+    else
+      Series2.AddXY(n, Y1[n]);
+  end;
+end;
+
+procedure TForm1.Button4Click(Sender: TObject);
+var
+  k, n, Npts: Integer;
+  fs, Re_Xk, Im_Xk, Mag: Double;
+begin
+  Npts := Series1.Count;
+  fs := StrToFloat(Edit4.Text);
+
+  Series3.Clear;
+  Series5.Clear;
+  for k := 0 to Npts div 2 do
+  begin
+    Re_Xk := 0;
+    Im_Xk := 0;
+    for n := 0 to Npts - 1 do
+    begin
+      Re_Xk := Re_Xk + Series1.YValue[n] * Cos(2 * Pi * k * n / Npts);
+      Im_Xk := Im_Xk - Series1.YValue[n] * Sin(2 * Pi * k * n / Npts);
+    end;
+    if (k = 0) or (k = (Npts div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
+    else
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
+    Series3.AddXY(k * fs / Npts, Mag);
+
+    Re_Xk := 0;
+    Im_Xk := 0;
+    for n := 0 to Npts - 1 do
+    begin
+      Re_Xk := Re_Xk + Series2.YValue[n] * Cos(2 * Pi * k * n / Npts);
+      Im_Xk := Im_Xk - Series2.YValue[n] * Sin(2 * Pi * k * n / Npts);
+    end;
+    if (k = 0) or (k = (Npts div 2)) then
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / Npts
+    else
+      Mag := Sqrt(Sqr(Re_Xk) + Sqr(Im_Xk)) / (Npts / 2);
+    Series5.AddXY(k * fs / Npts, Mag);
+  end;
+end;
+
+procedure TForm1.Button5Click(Sender: TObject);
+var
+  k, M, Npts: Integer;
+  fs, f, H: Double;
+begin
+  Npts := Series1.Count;
+  fs := StrToFloat(Edit4.Text);
+  M := StrToInt(Edit6.Text);
+
+  Series4.Clear;
+  for k := 0 to Npts div 2 do
+  begin
+    f := k * fs / Npts;
+    if f = 0 then
+      H := 1
+    else
+      H := Sin(Pi * f * M / fs) / (M * Sin(Pi * f / fs));
+    Series4.AddXY(f, Abs(H));
+  end;
+end;
+
+procedure TForm1.Edit6Change(Sender: TObject);
+begin
+  TrackBar4.Position := StrToIntDef(Edit6.Text, TrackBar4.Position);
+end;
+
+procedure TForm1.TrackBar4Change(Sender: TObject);
+begin
+  Edit6.Text := IntToStr(TrackBar4.Position);
+end;
+
+procedure TForm1.PageControl1Change(Sender: TObject);
+begin
+  if PageControl1.ActivePage = TabSheet3 then
+  begin
+    Chart3.Title.Text.Text := 'h[n] (Impulse Response)';
+    Chart3.BottomAxis.Title.Caption := 'Samples [n]';
+    Chart3.LeftAxis.Title.Caption := 'Amplitude';
+    Chart4.Title.Text.Text := 'Filter Frequency Response H(f)';
+    Chart4.LeftAxis.Title.Caption := '|H(f)|';
+    Chart5.Title.Text.Text := 'DFT Filtered Signal y[n]';
+  end
+  else if PageControl1.ActivePage = TabSheet2 then
+  begin
+    Chart3.Title.Text.Text := 'TChart';
+    Chart3.BottomAxis.Title.Caption := '';
+    Chart3.LeftAxis.Title.Caption := '';
+    Chart4.Title.Text.Text := 'Frequency Response H(f)';
+    Chart4.LeftAxis.Title.Caption := 'Mag. Freq. Resp. |H(f)|';
+    Chart5.Title.Text.Text := 'DFT MAV Sig.';
+  end;
 end;
 
 end.

@@ -12,20 +12,20 @@ object Form1: TForm1
   Font.Style = []
   WindowState = wsMaximized
   OnCreate = FormCreate
+  DesignSize = (
+    1280
+    720)
   TextHeight = 15
   object PageControl1: TPageControl
     Left = 0
     Top = 0
-    Width = 1280
-    Height = 720
+    Width = 320
+    Height = 377
     ActivePage = TabSheet1
-    Align = alClient
     TabOrder = 0
+    OnChange = PageControl1Change
     object TabSheet1: TTabSheet
       Caption = 'Signal Char.'
-      DesignSize = (
-        1272
-        690)
       object Label4: TLabel
         Left = 8
         Top = 208
@@ -34,8 +34,8 @@ object Form1: TForm1
         Caption = 'Sample Rate:'
       end
       object Label5: TLabel
-        Left = 8
-        Top = 252
+        Left = 112
+        Top = 208
         Width = 78
         Height = 15
         Caption = 'Sample Count:'
@@ -65,7 +65,7 @@ object Form1: TForm1
           Left = 8
           Top = 38
           Width = 80
-          Height = 25
+          Height = 23
           TabOrder = 0
           Text = '10'
           OnChange = Edit1Change
@@ -74,7 +74,7 @@ object Form1: TForm1
           Left = 8
           Top = 86
           Width = 80
-          Height = 25
+          Height = 23
           TabOrder = 1
           Text = '2'
           OnChange = Edit2Change
@@ -117,7 +117,7 @@ object Form1: TForm1
           Left = 8
           Top = 38
           Width = 64
-          Height = 25
+          Height = 23
           TabOrder = 0
           Text = '1'
           OnChange = Edit3Change
@@ -146,21 +146,21 @@ object Form1: TForm1
         Left = 8
         Top = 224
         Width = 80
-        Height = 25
+        Height = 23
         TabOrder = 2
         Text = '500'
       end
       object Edit5: TEdit
-        Left = 8
-        Top = 268
+        Left = 112
+        Top = 224
         Width = 80
-        Height = 25
+        Height = 23
         TabOrder = 3
         Text = '1000'
       end
       object Button1: TButton
-        Left = 8
-        Top = 304
+        Left = 3
+        Top = 271
         Width = 100
         Height = 26
         Caption = 'Plot'
@@ -168,180 +168,17 @@ object Form1: TForm1
         OnClick = Button1Click
       end
       object Button2: TButton
-        Left = 112
-        Top = 304
+        Left = 109
+        Top = 271
         Width = 80
         Height = 26
         Caption = 'DFT'
         TabOrder = 5
         OnClick = Button2Click
       end
-      object Chart1: TChart
-        Left = 310
-        Top = 8
-        Width = 640
-        Height = 300
-        Legend.CheckBoxes = True
-        Title.Text.Strings = (
-          'Signal Inf. (Rectangular + Gaussian WN)')
-        BottomAxis.Title.Caption = 'Samples [n]'
-        LeftAxis.Title.Caption = 'Amp. (mV)'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 6
-        Anchors = [akLeft, akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series1: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-        object Series2: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          LinePen.Color = clBlue
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart2: TChart
-        Left = 958
-        Top = 8
-        Width = 312
-        Height = 300
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT Original Sig.')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 7
-        Anchors = [akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series3: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          LinePen.Color = clMaroon
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart3: TChart
-        Left = 10
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'TChart')
-        View3D = False
-        View3DWalls = False
-        TabOrder = 8
-        Anchors = [akLeft, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-      end
-      object Chart4: TChart
-        Left = 438
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'Frequency Response H(f)')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Mag. Freq. Resp. |H(f)|'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 9
-        Anchors = [akLeft, akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series4: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart5: TChart
-        Left = 866
-        Top = 336
-        Width = 404
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT MAV Sig.')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 10
-        Anchors = [akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series5: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
     end
     object TabSheet2: TTabSheet
       Caption = 'MAV'
-      DesignSize = (
-        1272
-        690)
       object Label6: TLabel
         Left = 8
         Top = 12
@@ -353,9 +190,10 @@ object Form1: TForm1
         Left = 8
         Top = 30
         Width = 80
-        Height = 25
+        Height = 23
         TabOrder = 0
         Text = '5'
+        OnChange = Edit6Change
       end
       object TrackBar4: TTrackBar
         Left = 8
@@ -365,6 +203,7 @@ object Form1: TForm1
         Max = 40
         Position = 5
         TabOrder = 1
+        OnChange = TrackBar4Change
       end
       object RadioButton1: TRadioButton
         Left = 12
@@ -391,6 +230,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'y[n]'
         TabOrder = 4
+        OnClick = Button3Click
       end
       object Button4: TButton
         Left = 104
@@ -399,6 +239,7 @@ object Form1: TForm1
         Height = 26
         Caption = 'DFT'
         TabOrder = 5
+        OnClick = Button4Click
       end
       object Button5: TButton
         Left = 190
@@ -407,173 +248,11 @@ object Form1: TForm1
         Height = 26
         Caption = 'Freq. Resp.'
         TabOrder = 6
-      end
-      object Chart6: TChart
-        Left = 310
-        Top = 8
-        Width = 640
-        Height = 300
-        Legend.CheckBoxes = True
-        Title.Text.Strings = (
-          'Signal Inf. (Rectangular + Gaussian WN)')
-        BottomAxis.Title.Caption = 'Samples [n]'
-        LeftAxis.Title.Caption = 'Amp. (mV)'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 7
-        Anchors = [akLeft, akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series6: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-        object Series7: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          LinePen.Color = clBlue
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart7: TChart
-        Left = 958
-        Top = 8
-        Width = 312
-        Height = 300
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT Original Sig.')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 8
-        Anchors = [akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series8: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          LinePen.Color = clMaroon
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart8: TChart
-        Left = 10
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'TChart')
-        View3D = False
-        View3DWalls = False
-        TabOrder = 9
-        Anchors = [akLeft, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-      end
-      object Chart9: TChart
-        Left = 438
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'Frequency Response H(f)')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Mag. Freq. Resp. |H(f)|'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 10
-        Anchors = [akLeft, akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series9: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart10: TChart
-        Left = 866
-        Top = 336
-        Width = 404
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT MAV Sig.')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 11
-        Anchors = [akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series10: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
+        OnClick = Button5Click
       end
     end
     object TabSheet3: TTabSheet
       Caption = 'Filter'
-      DesignSize = (
-        1272
-        690)
       object Label7: TLabel
         Left = 128
         Top = 12
@@ -613,7 +292,7 @@ object Form1: TForm1
         Left = 128
         Top = 30
         Width = 70
-        Height = 25
+        Height = 23
         TabOrder = 1
         Text = '20'
       end
@@ -621,7 +300,7 @@ object Form1: TForm1
         Left = 128
         Top = 76
         Width = 70
-        Height = 25
+        Height = 23
         TabOrder = 2
         Text = '50'
       end
@@ -629,7 +308,7 @@ object Form1: TForm1
         Left = 128
         Top = 122
         Width = 50
-        Height = 25
+        Height = 23
         TabOrder = 3
         Text = '6'
       end
@@ -637,7 +316,7 @@ object Form1: TForm1
         Left = 178
         Top = 122
         Width = 16
-        Height = 24
+        Height = 23
         Associate = Edit9
         Min = 1
         Max = 64
@@ -668,199 +347,154 @@ object Form1: TForm1
         Caption = 'Freq. Resp.'
         TabOrder = 7
       end
-      object Chart11: TChart
-        Left = 310
-        Top = 8
-        Width = 640
-        Height = 300
-        Legend.CheckBoxes = True
-        Title.Text.Strings = (
-          'Signal Inf. (Rectangular + Gaussian WN)')
-        BottomAxis.Title.Caption = 'Samples [n]'
-        LeftAxis.Title.Caption = 'Amp. (mV)'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 8
-        Anchors = [akLeft, akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series11: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-        object Series12: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          LinePen.Color = clBlue
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-        object Series13: TLineSeries
-          Title = 'Fourier'
-          Brush.BackColor = clDefault
-          LinePen.Color = clGreen
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart12: TChart
-        Left = 958
-        Top = 8
-        Width = 312
-        Height = 300
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT Original Sig.')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 9
-        Anchors = [akTop, akRight]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series14: TLineSeries
-          Title = 'Ori'
-          Brush.BackColor = clDefault
-          LinePen.Color = clMaroon
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart13: TChart
-        Left = 10
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'h[n]')
-        View3D = False
-        View3DWalls = False
-        TabOrder = 10
-        Anchors = [akLeft, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series15: TBarSeries
-          Marks.Visible = False
-          Marks.OnTop = True
-          Title = 'h[n]'
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Bar'
-          YValues.Order = loNone
-        end
-      end
-      object Chart14: TChart
-        Left = 438
-        Top = 336
-        Width = 420
-        Height = 350
-        Legend.CheckBoxes = True
-        Title.Text.Strings = (
-          'Frequency Response H(f)')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Mag. Freq. Resp. |H(f)|'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 11
-        Anchors = [akLeft, akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series16: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          LinePen.Color = clBlue
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-        object Series17: TLineSeries
-          Title = 'Fourier'
-          Brush.BackColor = clDefault
-          LinePen.Color = clGreen
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
-      object Chart15: TChart
-        Left = 866
-        Top = 336
-        Width = 404
-        Height = 350
-        Legend.Visible = False
-        Title.Text.Strings = (
-          'DFT Filter')
-        BottomAxis.Title.Caption = 'Freq (Hz)'
-        LeftAxis.Title.Caption = 'Magnitude'
-        View3D = False
-        View3DWalls = False
-        TabOrder = 12
-        Anchors = [akRight, akBottom]
-        DefaultCanvas = 'TGDIPlusCanvas'
-        PrintMargins = (
-          15
-          25
-          15
-          25)
-        ColorPaletteIndex = 13
-        object Series18: TLineSeries
-          Title = 'MAV'
-          Brush.BackColor = clDefault
-          LinePen.Color = clMaroon
-          Pointer.InflateMargins = True
-          Pointer.Style = psRectangle
-          XValues.Name = 'X'
-          XValues.Order = loAscending
-          YValues.Name = 'Y'
-          YValues.Order = loNone
-        end
-      end
+    end
+  end
+  object Chart1: TChart
+    Left = 320
+    Top = 0
+    Width = 641
+    Height = 377
+    Legend.CheckBoxes = True
+    Title.Text.Strings = (
+      'Signal Inf. (Rectangular + Gaussian WN)')
+    BottomAxis.Title.Caption = 'Samples [n]'
+    LeftAxis.Title.Caption = 'Amp. (mV)'
+    View3D = False
+    View3DWalls = False
+    TabOrder = 1
+    DefaultCanvas = 'TGDIPlusCanvas'
+    PrintMargins = (
+      15
+      25
+      15
+      25)
+    ColorPaletteIndex = 13
+    object Series1: TLineSeries
+      Title = 'Ori'
+      Brush.BackColor = clDefault
+      LinePen.Color = clRed
+      Pointer.InflateMargins = True
+      Pointer.Style = psRectangle
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Y'
+      YValues.Order = loNone
+    end
+    object Series2: TLineSeries
+      Title = 'MAV'
+      Brush.BackColor = clDefault
+      LinePen.Color = clBlue
+      Pointer.InflateMargins = True
+      Pointer.Style = psRectangle
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Y'
+      YValues.Order = loNone
+    end
+  end
+  object Chart2: TChart
+    Left = 960
+    Top = 0
+    Width = 320
+    Height = 377
+    Legend.Visible = False
+    Title.Text.Strings = (
+      'DFT Original Sig.')
+    BottomAxis.Title.Caption = 'Freq (Hz)'
+    LeftAxis.Title.Caption = 'Magnitude'
+    View3D = False
+    View3DWalls = False
+    TabOrder = 2
+    DefaultCanvas = 'TGDIPlusCanvas'
+    PrintMargins = (
+      15
+      25
+      15
+      25)
+    ColorPaletteIndex = 13
+    object Series3: TBarSeries
+      Marks.Visible = False
+      Marks.OnTop = True
+      Title = 'Series3'
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+    end
+  end
+  object Chart3: TChart
+    Left = 0
+    Top = 383
+    Width = 422
+    Height = 337
+    Title.Text.Strings = (
+      'TChart')
+    TabOrder = 3
+    Anchors = [akLeft, akTop, akBottom]
+    DefaultCanvas = 'TGDIPlusCanvas'
+    ColorPaletteIndex = 13
+  end
+  object Chart4: TChart
+    Left = 424
+    Top = 383
+    Width = 537
+    Height = 337
+    Legend.Visible = False
+    Title.Text.Strings = (
+      'Frequency Response H(f)')
+    BottomAxis.Title.Caption = 'Freq (Hz)'
+    LeftAxis.Title.Caption = 'Mag. Freq. Resp. |H(f)|'
+    View3D = False
+    View3DWalls = False
+    TabOrder = 4
+    Anchors = [akLeft, akTop, akRight, akBottom]
+    DefaultCanvas = 'TGDIPlusCanvas'
+    PrintMargins = (
+      15
+      25
+      15
+      25)
+    ColorPaletteIndex = 13
+    object Series4: TLineSeries
+      Title = 'Series4'
+      Brush.BackColor = clDefault
+      Pointer.InflateMargins = True
+      Pointer.Style = psRectangle
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Y'
+      YValues.Order = loNone
+    end
+  end
+  object Chart5: TChart
+    Left = 960
+    Top = 383
+    Width = 320
+    Height = 337
+    Legend.Visible = False
+    Title.Text.Strings = (
+      'DFT MAV Sig.')
+    BottomAxis.Title.Caption = 'Freq (Hz)'
+    LeftAxis.Title.Caption = 'Magnitude'
+    View3D = False
+    View3DWalls = False
+    TabOrder = 5
+    Anchors = [akTop, akRight, akBottom]
+    DefaultCanvas = 'TGDIPlusCanvas'
+    PrintMargins = (
+      15
+      25
+      15
+      25)
+    ColorPaletteIndex = 13
+    object Series5: TBarSeries
+      Marks.Visible = False
+      Marks.OnTop = True
+      Title = 'Series5'
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
     end
   end
 end
