@@ -97,7 +97,7 @@ end;
 
 procedure TForm1.Button1Click(Sender: TObject);
 var
-  i, N: Integer;                        // i = n (sample index), N = number of samples
+  i, k, M, N: Integer;                  // i = n (sample index), k = harmonic index, M = highest harmonic, N = number of samples
   A, f, sigma, fs, u1, u2, x: Double;   // A = amplitude, f = signal frequency (Hz), sigma = WN std dev, fs = sampling frequency (Hz), u1/u2 = uniform randoms, x = x[n]
 begin
   A := StrToFloat(Edit1.Text);
@@ -108,10 +108,22 @@ begin
 
   Series1.Clear;
   Series2.Clear;
-  // x[n] = A * sign(sin(2*pi*f*n/fs)) + w[n],  n = 0..N-1
+  // x(t) = (4A/pi) * ( sin(2*pi*f*t) + (1/3)sin(6*pi*f*t) + (1/5)sin(10*pi*f*t) + ... )
+  M := Trunc(fs / (2 * f)); // highest odd harmonic below Nyquist
+  if M > 15 then M := 15;   // finite truncation (edges stay rounded)
+  if M < 1 then M := 1;
+
+  // sum odd harmonics k = 1, 3, 5, ... with coefficient 1/k, then scale by 4A/pi
   for i := 0 to N - 1 do
   begin
-    x := A * Sign(Sin(2 * Pi * f * i / fs));
+    x := 0;
+    k := 1;
+    while k <= M do
+    begin
+      x := x + Sin(2 * Pi * k * f * i / fs) / k;
+      k := k + 2;
+    end;
+    x := x * 4 * A / Pi;
 
     if CheckBox1.Checked then
     begin
