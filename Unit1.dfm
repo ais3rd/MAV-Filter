@@ -466,7 +466,7 @@ object Form1: TForm1
     Top = 383
     Width = 537
     Height = 337
-    Legend.Visible = False
+    Legend.CheckBoxes = True
     Title.Text.Strings = (
       'Frequency Response H(f)')
     BottomAxis.Title.Caption = 'Freq (Hz)'
@@ -482,8 +482,19 @@ object Form1: TForm1
       15
       25)
     ColorPaletteIndex = 13
+    object Series8: TLineSeries
+      Active = False
+      Title = 'MAV'
+      Brush.BackColor = clDefault
+      Pointer.InflateMargins = True
+      Pointer.Style = psRectangle
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Y'
+      YValues.Order = loNone
+    end
     object Series4: TLineSeries
-      Title = 'Series4'
+      Title = 'Fourier'
       Brush.BackColor = clDefault
       Pointer.InflateMargins = True
       Pointer.Style = psRectangle

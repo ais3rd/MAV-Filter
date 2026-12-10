@@ -61,6 +61,7 @@ type
     Series6: TBarSeries;
     Chart4: TChart;
     Series4: TLineSeries;
+    Series8: TLineSeries;
     Chart5: TChart;
     Series5: TBarSeries;
     procedure FormCreate(Sender: TObject);
@@ -93,6 +94,7 @@ implementation
 procedure TForm1.FormCreate(Sender: TObject);
 begin
   Randomize; // seed the RNG for the Gaussian white noise u1, u2
+  Chart4.Legend.Visible := False; // MAV/Fourier legend only on the Filter tab
 end;
 
 procedure TForm1.Button1Click(Sender: TObject);
@@ -296,7 +298,8 @@ begin
   fs := StrToFloat(Edit4.Text);
   M := StrToInt(Edit6.Text);
 
-  Series4.Clear;
+  Series8.Active := True; // MAV curve (blue) on the shared frequency-response chart
+  Series8.Clear;
   // H(f) = sin(pi*f*M/fs) / (M*sin(pi*f/fs)),  with H(0) = 1
   for k := 0 to N div 2 do
   begin
@@ -305,7 +308,7 @@ begin
       H := 1
     else
       H := Sin(Pi * f * M / fs) / (M * Sin(Pi * f / fs));
-    Series4.AddXY(f, Abs(H));
+    Series8.AddXY(f, Abs(H));
   end;
 end;
 
@@ -324,14 +327,16 @@ begin
   // Chart1: MAV only on the MAV tab, Fourier only on the Filter tab
   Series2.Active := PageControl1.ActivePage = TabSheet2;
   Series7.Active := PageControl1.ActivePage = TabSheet3;
+  // Chart4: show the MAV/Fourier legend only on the Filter tab
+  Chart4.Legend.Visible := PageControl1.ActivePage = TabSheet3;
   if PageControl1.ActivePage = TabSheet3 then
   begin
-    Chart3.Title.Text.Text := 'h[n] (Impulse Response)';
-    Chart3.BottomAxis.Title.Caption := 'Samples [n]';
-    Chart3.LeftAxis.Title.Caption := 'Amplitude';
-    Chart4.Title.Text.Text := 'Filter Frequency Response H(f)';
-    Chart4.LeftAxis.Title.Caption := '|H(f)|';
-    Chart5.Title.Text.Text := 'DFT Filtered Signal y[n]';
+    Chart3.Title.Text.Text := 'h[n]';
+    Chart3.BottomAxis.Title.Caption := '';
+    Chart3.LeftAxis.Title.Caption := '';
+    Chart4.Title.Text.Text := 'Frequency Response H(f)';
+    Chart4.LeftAxis.Title.Caption := 'Mag. Freq. Resp. |H(f)|';
+    Chart5.Title.Text.Text := 'DFT Filter';
   end
   else if PageControl1.ActivePage = TabSheet2 then
   begin
