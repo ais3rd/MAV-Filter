@@ -64,6 +64,7 @@ type
     Series8: TLineSeries;
     Chart5: TChart;
     Series5: TBarSeries;
+    Button9: TButton;
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);
@@ -82,6 +83,7 @@ type
     procedure Button6Click(Sender: TObject);
     procedure Button7Click(Sender: TObject);
     procedure Button8Click(Sender: TObject);
+    procedure Button9Click(Sender: TObject);
   end;
 
 var
@@ -364,7 +366,7 @@ begin
   OmegaL := 2 * Pi * fc1 / fs; // OmegaL = 2*pi*fc1/fs
   OmegaH := 2 * Pi * fc2 / fs; // OmegaH = 2*pi*fc2/fs
 
-  // Step 2 (slide 12): ideal h(k) for k = -M..M, stored causally as b[i] = h(i-M)
+  // Step 2: ideal h(k) for k = -M..M, stored causally as b[i] = h(i-M)
   SetLength(b, 2 * M + 1);
   for i := 0 to 2 * M do
   begin
@@ -398,7 +400,7 @@ begin
   for i := 0 to N - 1 do
     x[i] := Series1.YValue[i];
 
-  // Step 4 (slide 7): y[n] = sum_{i=0}^{2M} b_i * x[n-i]  (x[n-i]=0 when n-i<0)
+  // Step 4: y[n] = sum_{i=0}^{2M} b_i * x[n-i]  (x[n-i]=0 when n-i<0)
   for i := 0 to N - 1 do
   begin
     sum := 0;
@@ -463,7 +465,7 @@ begin
   OmegaL := 2 * Pi * fc1 / fs; // OmegaL = 2*pi*fc1/fs
   OmegaH := 2 * Pi * fc2 / fs; // OmegaH = 2*pi*fc2/fs
 
-  // Step 2 (slide 12): h(k) -> causal b_i (same coefficients used by y[n])
+  // Step 2: h(k) -> causal b_i (same coefficients used by y[n])
   SetLength(b, 2 * M + 1);
   for i := 0 to 2 * M do
   begin
@@ -492,7 +494,7 @@ begin
     end;
   end;
 
-  // Step 3 (slide 11): H(e^jOmega) = sum_{i=0}^{2M} b_i*e^(-j*Omega*i); |H| = sqrt(Re^2+Im^2)
+  // Step 3: H(e^jOmega) = sum_{i=0}^{2M} b_i*e^(-j*Omega*i); |H| = sqrt(Re^2+Im^2)
   Series4.Clear;
   for j := 0 to N div 2 do
   begin
@@ -506,6 +508,24 @@ begin
     end;
     Series4.AddXY(j * fs / N, Sqrt(Sqr(Re) + Sqr(Im)));
   end;
+end;
+
+procedure TForm1.Button9Click(Sender: TObject);
+var
+  i, col: Integer;        // i = row index, col = 1 -> mV1, 2 -> mV2
+  f: TArray<string>;      // row fields: f[0] = time, f[1] = mV1, f[2] = mV2
+  lines: TStringList;     // the whole dataset3.txt
+begin
+  col := 1;               // 1 = mV1, 2 = mV2  <-- change this to switch lead
+  lines := TStringList.Create;
+  lines.LoadFromFile('D:\20-projects\Delphi\MAV-Filter\dataset3.txt'); // fixed path, no dialog
+  Series1.Clear;
+  for i := 0 to lines.Count - 1 do
+  begin
+    f := lines[i].Split([';']);
+    Series1.AddXY(StrToFloat(f[0]), StrToFloat(f[col]));
+  end;
+  lines.Free;
 end;
 
 end.

@@ -350,6 +350,15 @@ object Form1: TForm1
         TabOrder = 7
         OnClick = Button8Click
       end
+      object Button9: TButton
+        Left = 8
+        Top = 216
+        Width = 75
+        Height = 25
+        Caption = 'Plot ECG'
+        TabOrder = 8
+        OnClick = Button9Click
+      end
     end
   end
   object Chart1: TChart
@@ -386,7 +395,7 @@ object Form1: TForm1
     object Series2: TLineSeries
       Title = 'MAV'
       Brush.BackColor = clDefault
-      LinePen.Color = 42495
+      LinePen.Color = clOrange
       Pointer.InflateMargins = True
       Pointer.Style = psRectangle
       XValues.Name = 'X'
@@ -449,6 +458,7 @@ object Form1: TForm1
     View3DWalls = False
     TabOrder = 3
     Anchors = [akLeft, akTop, akBottom]
+    ExplicitHeight = 320
     DefaultCanvas = 'TGDIPlusCanvas'
     ColorPaletteIndex = 13
     object Series6: TBarSeries
@@ -475,6 +485,8 @@ object Form1: TForm1
     View3DWalls = False
     TabOrder = 4
     Anchors = [akLeft, akTop, akRight, akBottom]
+    ExplicitWidth = 531
+    ExplicitHeight = 320
     DefaultCanvas = 'TGDIPlusCanvas'
     PrintMargins = (
       15
@@ -518,6 +530,8 @@ object Form1: TForm1
     View3DWalls = False
     TabOrder = 5
     Anchors = [akTop, akRight, akBottom]
+    ExplicitLeft = 954
+    ExplicitHeight = 320
     DefaultCanvas = 'TGDIPlusCanvas'
     PrintMargins = (
       15
